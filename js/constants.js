@@ -49,3 +49,26 @@ export const THEMES = {
   LIGHT: 'light',
   DARK: 'dark',
 };
+
+export const DUE_STATUS = {
+  OVERDUE: 'overdue',
+  DUE_SOON: 'due-soon',
+  ON_TRACK: 'on-track',
+  NO_DATE: 'no-date',
+};
+
+export const DUE_STATUS_LABELS = {
+  [DUE_STATUS.OVERDUE]: 'Overdue',
+  [DUE_STATUS.DUE_SOON]: 'Due Soon',
+  [DUE_STATUS.ON_TRACK]: 'On Track',
+  [DUE_STATUS.NO_DATE]: 'No Date',
+};
+
+export const DUE_STATUS_COLORS = {
+  [DUE_STATUS.OVERDUE]: '#ef4444',
+  [DUE_STATUS.DUE_SOON]: '#f59e0b',
+  [DUE_STATUS.ON_TRACK]: '#22c55e',
+  [DUE_STATUS.NO_DATE]: '#94a3b8',
+};
+
+export const DUE_SOON_THRESHOLD_DAYS = 2;

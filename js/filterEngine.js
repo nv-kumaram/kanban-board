@@ -1,4 +1,5 @@
 import { COLUMNS, PRIORITIES } from './constants.js';
+import { getDueStatus } from './utils.js';
 
 class FilterEngine {
   apply(tasks, filters, searchQuery = '') {
@@ -14,6 +15,10 @@ class FilterEngine {
 
     if (filters.tags && filters.tags.length > 0) {
       result = result.filter((t) => filters.tags.some((tag) => t.tags.includes(tag)));
+    }
+
+    if (filters.dueStatus) {
+      result = result.filter((t) => getDueStatus(t.dueDate) === filters.dueStatus);
     }
 
     if (searchQuery.trim()) {
