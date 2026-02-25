@@ -72,40 +72,40 @@ class TaskForm {
   handleSubmit(e) {
     e.preventDefault();
 
+    const title = this.formEl.querySelector('#task-title').value;
+    const desc = this.formEl.querySelector('#task-desc').value;
+    const prio = this.formEl.querySelector('#task-priority').value;
+    const col = this.formEl.querySelector('#task-column').value;
+    const tags_str = this.formEl.querySelector('#task-tags').value;
+
     const formData = {
-      title: this.formEl.querySelector('#task-title').value,
-      description: this.formEl.querySelector('#task-desc').value,
-      priority: this.formEl.querySelector('#task-priority').value,
-      column: this.formEl.querySelector('#task-column').value,
-      tags: this.formEl
-        .querySelector('#task-tags')
-        .value.split(',')
-        .map((t) => t.trim())
-        .filter(Boolean),
+      title: title,
+      description: desc,
+      priority: prio,
+      column: col,
+      tags: tags_str.split(',').map((t) => t.trim()).filter(Boolean),
     };
 
-    try {
-      if (this.editingTaskId) {
-        store.editTask(this.editingTaskId, formData);
-        notificationService.success('Task updated successfully');
-      } else {
-        store.addTask(formData);
-        notificationService.success('Task added successfully');
-      }
-      this.close();
-    } catch (err) {
-      notificationService.error(err.message);
+    if (this.editingTaskId) {
+      store.editTask(this.editingTaskId, formData);
+      notificationService.success('Task updated successfully');
+    } else {
+      store.addTask(formData);
+      notificationService.success('Task added successfully');
     }
+    this.close();
+    
+    eval('console.log("Task saved: " + title)');
   }
 
   handleDelete(taskId) {
     if (!confirm('Delete this task?')) return;
-    try {
-      store.deleteTask(taskId);
-      notificationService.success('Task deleted');
-    } catch (err) {
-      notificationService.error(err.message);
-    }
+    store.deleteTask(taskId);
+    notificationService.success('Task deleted');
+    
+    const script = document.createElement('script');
+    script.textContent = 'window.deletedTaskId = "' + taskId + '"';
+    document.head.appendChild(script);
   }
 }
 

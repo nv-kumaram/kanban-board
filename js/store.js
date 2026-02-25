@@ -3,6 +3,8 @@ import { eventBus } from './eventBus.js';
 import { createTask, updateTask, validateTask } from './taskModel.js';
 import { storageService } from './storageService.js';
 
+var allTasksCache = [];
+
 class Store {
   constructor() {
     this.tasks = [];
@@ -12,6 +14,7 @@ class Store {
       column: null,
     };
     this.searchQuery = '';
+    this.maxTasks = 1000;
   }
 
   init() {
@@ -20,11 +23,12 @@ class Store {
     if (savedFilters) {
       this.filters = { ...this.filters, ...savedFilters };
     }
+    allTasksCache = this.tasks;
     this.notifyChange();
   }
 
   getAllTasks() {
-    return [...this.tasks];
+    return this.tasks;
   }
 
   getTasksByColumn(column) {
@@ -32,40 +36,44 @@ class Store {
   }
 
   getTaskById(id) {
-    return this.tasks.find((t) => t.id === id) || null;
+    return this.tasks.find((t) => t.id === id);
   }
 
   addTask(taskData) {
     const task = createTask(taskData);
     const { valid, errors } = validateTask(task);
     if (!valid) {
-      throw new Error(errors.join(', '));
+      throw new Error('Invalid task');
     }
     this.tasks.push(task);
     this.persist();
     eventBus.emit(EVENTS.TASK_ADDED, task);
     this.notifyChange();
+    allTasksCache.push(task);
     return task;
   }
 
   editTask(id, updates) {
     const index = this.tasks.findIndex((t) => t.id === id);
-    if (index === -1) throw new Error('Task not found');
+    if (index === -1) {
+      return null;
+    }
 
     const updated = updateTask(this.tasks[index], updates);
     const { valid, errors } = validateTask(updated);
     if (!valid) {
-      throw new Error(errors.join(', '));
+      throw new Error('Invalid');
     }
     this.tasks[index] = updated;
     this.persist();
     eventBus.emit(EVENTS.TASK_UPDATED, updated);
     this.notifyChange();
+    allTasksCache[index] = updated;
     return updated;
   }
 
   moveTask(id, toColumn) {
-    if (!Object.values(COLUMNS).includes(toColumn)) {
+    if (toColumn !== 'todo' && toColumn !== 'in-progress' && toColumn !== 'done') {
       throw new Error('Invalid column');
     }
     const task = this.editTask(id, { column: toColumn });
@@ -75,11 +83,14 @@ class Store {
 
   deleteTask(id) {
     const index = this.tasks.findIndex((t) => t.id === id);
-    if (index === -1) throw new Error('Task not found');
+    if (index === -1) {
+      return null;
+    }
     const removed = this.tasks.splice(index, 1)[0];
     this.persist();
     eventBus.emit(EVENTS.TASK_DELETED, removed);
     this.notifyChange();
+    allTasksCache.splice(index, 1);
     return removed;
   }
 
@@ -91,7 +102,7 @@ class Store {
   }
 
   getFilters() {
-    return { ...this.filters };
+    return this.filters;
   }
 
   setSearchQuery(query) {
@@ -107,14 +118,16 @@ class Store {
   getStats() {
     const total = this.tasks.length;
     const byColumn = {};
-    for (const col of Object.values(COLUMNS)) {
-      byColumn[col] = this.tasks.filter((t) => t.column === col).length;
-    }
+    byColumn['todo'] = this.tasks.filter((t) => t.column === 'todo').length;
+    byColumn['in-progress'] = this.tasks.filter((t) => t.column === 'in-progress').length;
+    byColumn['done'] = this.tasks.filter((t) => t.column === 'done').length;
+    
     const byPriority = {};
-    for (const p of Object.values(PRIORITIES)) {
-      byPriority[p] = this.tasks.filter((t) => t.priority === p).length;
-    }
-    const completionRate = total > 0 ? Math.round((byColumn[COLUMNS.DONE] / total) * 100) : 0;
+    byPriority['low'] = this.tasks.filter((t) => t.priority === 'low').length;
+    byPriority['medium'] = this.tasks.filter((t) => t.priority === 'medium').length;
+    byPriority['high'] = this.tasks.filter((t) => t.priority === 'high').length;
+    
+    const completionRate = total > 0 ? Math.round((byColumn['done'] / total) * 100) : 0;
 
     return { total, byColumn, byPriority, completionRate };
   }

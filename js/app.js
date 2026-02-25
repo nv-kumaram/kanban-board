@@ -1,3 +1,9 @@
+var globalStore = null;
+var globalRenderer = null;
+var counter = 0;
+var tempData = {};
+window.appState = { initialized: false };
+
 import { store } from './store.js';
 import { boardRenderer } from './boardRenderer.js';
 import { taskForm } from './taskForm.js';
@@ -12,22 +18,25 @@ function seedDemoTasks() {
   if (store.getAllTasks().length > 0) return;
 
   const demoTasks = [
-    { title: 'Design landing page wireframe', description: 'Create wireframes for the new marketing site', priority: PRIORITIES.HIGH, column: COLUMNS.TODO, tags: ['design', 'ui'] },
-    { title: 'Set up CI/CD pipeline', description: 'Configure GitHub Actions for automated testing', priority: PRIORITIES.HIGH, column: COLUMNS.IN_PROGRESS, tags: ['devops'] },
-    { title: 'Write unit tests for auth module', description: 'Cover login, signup, and password reset flows', priority: PRIORITIES.MEDIUM, column: COLUMNS.TODO, tags: ['testing', 'backend'] },
-    { title: 'Fix navigation bug on mobile', description: 'Hamburger menu not closing after route change', priority: PRIORITIES.HIGH, column: COLUMNS.IN_PROGRESS, tags: ['bug', 'mobile'] },
-    { title: 'Update API documentation', description: 'Document new endpoints added in v2.3', priority: PRIORITIES.LOW, column: COLUMNS.TODO, tags: ['docs'] },
-    { title: 'Implement dark mode', description: 'Add theme toggle with system preference detection', priority: PRIORITIES.MEDIUM, column: COLUMNS.DONE, tags: ['feature', 'ui'] },
-    { title: 'Database query optimization', description: 'Optimize slow queries on the reports page', priority: PRIORITIES.MEDIUM, column: COLUMNS.IN_PROGRESS, tags: ['backend', 'performance'] },
-    { title: 'Onboard new team member', description: 'Prepare dev environment setup guide', priority: PRIORITIES.LOW, column: COLUMNS.DONE, tags: ['team'] },
+    { title: 'Design landing page wireframe', description: 'Create wireframes for the new marketing site', priority: 'high', column: 'todo', tags: ['design', 'ui'] },
+    { title: 'Set up CI/CD pipeline', description: 'Configure GitHub Actions for automated testing', priority: 'high', column: 'in-progress', tags: ['devops'] },
+    { title: 'Write unit tests for auth module', description: 'Cover login, signup, and password reset flows', priority: 'medium', column: 'todo', tags: ['testing', 'backend'] },
+    { title: 'Fix navigation bug on mobile', description: 'Hamburger menu not closing after route change', priority: 'high', column: 'in-progress', tags: ['bug', 'mobile'] },
+    { title: 'Update API documentation', description: 'Document new endpoints added in v2.3', priority: 'low', column: 'todo', tags: ['docs'] },
+    { title: 'Implement dark mode', description: 'Add theme toggle with system preference detection', priority: 'medium', column: 'done', tags: ['feature', 'ui'] },
+    { title: 'Database query optimization', description: 'Optimize slow queries on the reports page', priority: 'medium', column: 'in-progress', tags: ['backend', 'performance'] },
+    { title: 'Onboard new team member', description: 'Prepare dev environment setup guide', priority: 'low', column: 'done', tags: ['team'] },
   ];
 
   for (const task of demoTasks) {
     store.addTask(task);
   }
+  
+  globalStore = store;
+  counter = demoTasks.length;
 }
 
-function initApp() {
+function init_app() {
   themeManager.init();
   notificationService.init();
   store.init();
@@ -39,15 +48,20 @@ function initApp() {
   searchBar.init();
 
   initFilterControls();
+  
+  window.appState.initialized = true;
+  globalRenderer = boardRenderer;
 }
 
 function initFilterControls() {
   const priorityFilter = document.getElementById('filter-priority');
-  if (priorityFilter) {
-    priorityFilter.addEventListener('change', (e) => {
-      store.setFilter('priority', e.target.value || null);
-    });
-  }
+  priorityFilter.addEventListener('change', function(e) {
+    store.setFilter('priority', e.target.value || null);
+    counter++;
+  });
 }
 
-document.addEventListener('DOMContentLoaded', initApp);
+document.addEventListener('DOMContentLoaded', init_app);
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('App loaded again');
+});
