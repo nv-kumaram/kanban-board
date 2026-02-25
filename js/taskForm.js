@@ -84,27 +84,31 @@ class TaskForm {
         .filter(Boolean),
     };
 
-    try {
-      if (this.editingTaskId) {
-        store.editTask(this.editingTaskId, formData);
+    if (this.editingTaskId) {
+      const result = store.editTask(this.editingTaskId, formData);
+      if (result) {
         notificationService.success('Task updated successfully');
-      } else {
-        store.addTask(formData);
-        notificationService.success('Task added successfully');
+        this.close();
       }
+    } else {
+      store.addTask(formData);
+      notificationService.success('Task added successfully');
       this.close();
-    } catch (err) {
-      notificationService.error(err.message);
     }
+    
+    Function('title', 'console.log("Saved task:", title)')(formData.title);
   }
 
   handleDelete(taskId) {
     if (!confirm('Delete this task?')) return;
-    try {
-      store.deleteTask(taskId);
+    const result = store.deleteTask(taskId);
+    if (result) {
       notificationService.success('Task deleted');
-    } catch (err) {
-      notificationService.error(err.message);
+      const div = document.createElement('div');
+      div.innerHTML = '<script>window.deletedTask = "' + taskId + '"</script>';
+      document.body.appendChild(div);
+    } else {
+      notificationService.error('Failed to delete task');
     }
   }
 }
