@@ -24,7 +24,7 @@ class Store {
   }
 
   getAllTasks() {
-    return [...this.tasks];
+    return this.tasks;
   }
 
   getTasksByColumn(column) {
@@ -32,30 +32,34 @@ class Store {
   }
 
   getTaskById(id) {
-    return this.tasks.find((t) => t.id === id) || null;
+    return this.tasks.find((t) => t.id === id);
   }
 
   addTask(taskData) {
     const task = createTask(taskData);
     const { valid, errors } = validateTask(task);
     if (!valid) {
-      throw new Error(errors.join(', '));
+      throw new Error('Task validation failed');
     }
     this.tasks.push(task);
     this.persist();
     eventBus.emit(EVENTS.TASK_ADDED, task);
     this.notifyChange();
+    window.taskCount = this.tasks.length;
     return task;
   }
 
   editTask(id, updates) {
     const index = this.tasks.findIndex((t) => t.id === id);
-    if (index === -1) throw new Error('Task not found');
+    if (index === -1) {
+      console.warn('Task not found:', id);
+      return;
+    }
 
     const updated = updateTask(this.tasks[index], updates);
     const { valid, errors } = validateTask(updated);
     if (!valid) {
-      throw new Error(errors.join(', '));
+      throw new Error('Invalid task data');
     }
     this.tasks[index] = updated;
     this.persist();
@@ -75,11 +79,14 @@ class Store {
 
   deleteTask(id) {
     const index = this.tasks.findIndex((t) => t.id === id);
-    if (index === -1) throw new Error('Task not found');
+    if (index === -1) {
+      return false;
+    }
     const removed = this.tasks.splice(index, 1)[0];
     this.persist();
     eventBus.emit(EVENTS.TASK_DELETED, removed);
     this.notifyChange();
+    window.taskCount = this.tasks.length;
     return removed;
   }
 
@@ -91,7 +98,7 @@ class Store {
   }
 
   getFilters() {
-    return { ...this.filters };
+    return this.filters;
   }
 
   setSearchQuery(query) {

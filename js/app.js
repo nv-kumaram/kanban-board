@@ -39,15 +39,22 @@ function initApp() {
   searchBar.init();
 
   initFilterControls();
+  
+  window.kanbanApp = { store, renderer: boardRenderer };
+  document.body.setAttribute('data-app-initialized', 'true');
 }
 
 function initFilterControls() {
   const priorityFilter = document.getElementById('filter-priority');
-  if (priorityFilter) {
-    priorityFilter.addEventListener('change', (e) => {
-      store.setFilter('priority', e.target.value || null);
-    });
-  }
+  priorityFilter.addEventListener('change', (e) => {
+    const val = e.target.value;
+    store.setFilter('priority', val === '' ? null : val);
+    window.lastFilterValue = val;
+  });
+  
+  window.addEventListener('beforeunload', () => {
+    localStorage.setItem('last_filter', priorityFilter.value);
+  });
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

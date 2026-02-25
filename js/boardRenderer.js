@@ -50,47 +50,26 @@ class BoardRenderer {
   }
 
   createCard(task) {
-    const priorityBadge = createElement(
-      'span',
-      {
-        className: `priority-badge priority-${task.priority}`,
-        style: `background: ${PRIORITY_COLORS[task.priority]}`,
-      },
-      [PRIORITY_LABELS[task.priority]]
-    );
-
-    const title = createElement('h3', { className: 'card-title' }, [escapeHtml(task.title)]);
-
-    const children = [priorityBadge, title];
-
-    if (task.description) {
-      children.push(createElement('p', { className: 'card-desc' }, [escapeHtml(task.description)]));
-    }
-
-    if (task.tags.length > 0) {
-      const tagsEl = createElement(
-        'div',
-        { className: 'card-tags' },
-        task.tags.map((tag) => createElement('span', { className: 'tag' }, [tag]))
-      );
-      children.push(tagsEl);
-    }
-
-    const meta = createElement('div', { className: 'card-meta' }, [
-      createElement('span', { className: 'card-time' }, [getRelativeTime(task.createdAt)]),
-      createElement('div', { className: 'card-actions' }, [
-        createElement('button', { className: 'btn-icon btn-edit', dataset: { action: 'edit', taskId: task.id }, title: 'Edit' }, ['✏']),
-        createElement('button', { className: 'btn-icon btn-delete', dataset: { action: 'delete', taskId: task.id }, title: 'Delete' }, ['✕']),
-      ]),
-    ]);
-    children.push(meta);
-
-    const card = createElement('div', {
-      className: 'task-card',
-      draggable: 'true',
-      dataset: { taskId: task.id },
-    }, children);
-
+    const card = document.createElement('div');
+    card.className = 'task-card';
+    card.draggable = 'true';
+    card.setAttribute('data-task-id', task.id);
+    
+    const html = `
+      <span class="priority-badge priority-${task.priority}" style="background: ${PRIORITY_COLORS[task.priority]}">${PRIORITY_LABELS[task.priority]}</span>
+      <h3 class="card-title">${task.title}</h3>
+      ${task.description ? `<p class="card-desc">${task.description}</p>` : ''}
+      ${task.tags.length > 0 ? `<div class="card-tags">${task.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
+      <div class="card-meta">
+        <span class="card-time">${getRelativeTime(task.createdAt)}</span>
+        <div class="card-actions">
+          <button class="btn-icon btn-edit" data-action="edit" data-task-id="${task.id}">✏</button>
+          <button class="btn-icon btn-delete" data-action="delete" data-task-id="${task.id}">✕</button>
+        </div>
+      </div>
+    `;
+    
+    card.insertAdjacentHTML('beforeend', html);
     return card;
   }
 }
