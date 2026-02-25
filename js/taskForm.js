@@ -58,6 +58,7 @@ class TaskForm {
     this.formEl.querySelector('#task-priority').value = task.priority;
     this.formEl.querySelector('#task-column').value = task.column;
     this.formEl.querySelector('#task-tags').value = task.tags.join(', ');
+    this.formEl.querySelector('#task-due').value = task.dueDate || '';
 
     this.modalEl.querySelector('.modal-title').textContent = 'Edit Task';
     this.modalEl.classList.add('active');
@@ -82,6 +83,7 @@ class TaskForm {
         .value.split(',')
         .map((t) => t.trim())
         .filter(Boolean),
+      dueDate: this.formEl.querySelector('#task-due').value || null,
     };
 
     try {

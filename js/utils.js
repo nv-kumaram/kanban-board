@@ -24,6 +24,33 @@ export function getRelativeTime(dateStr) {
   return formatDate(dateStr);
 }
 
+export function getDueStatus(dueDate) {
+  if (!dueDate) return 'no-date';
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const due = new Date(dueDate);
+  due.setHours(0, 0, 0, 0);
+  const diffDays = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
+
+  if (diffDays < 0) return 'overdue';
+  if (diffDays <= 2) return 'due-soon';
+  return 'on-track';
+}
+
+export function formatDueDate(dueDate) {
+  if (!dueDate) return '';
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const due = new Date(dueDate);
+  due.setHours(0, 0, 0, 0);
+  const diffDays = Math.ceil((due - now) / (1000 * 60 * 60 * 24));
+
+  if (diffDays < 0) return `${Math.abs(diffDays)}d overdue`;
+  if (diffDays === 0) return 'Due today';
+  if (diffDays === 1) return 'Due tomorrow';
+  return `Due in ${diffDays}d`;
+}
+
 export function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str;

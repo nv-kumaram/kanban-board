@@ -1,7 +1,7 @@
 import { COLUMNS, PRIORITIES } from './constants.js';
 import { generateId } from './utils.js';
 
-export function createTask({ title, description = '', priority = PRIORITIES.MEDIUM, column = COLUMNS.TODO, tags = [] }) {
+export function createTask({ title, description = '', priority = PRIORITIES.MEDIUM, column = COLUMNS.TODO, tags = [], dueDate = null }) {
   if (!title || !title.trim()) {
     throw new Error('Task title is required');
   }
@@ -13,6 +13,7 @@ export function createTask({ title, description = '', priority = PRIORITIES.MEDI
     priority,
     column,
     tags: tags.map((t) => t.trim().toLowerCase()),
+    dueDate: dueDate || null,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -35,6 +36,9 @@ export function validateTask(task) {
   }
   if (!Object.values(COLUMNS).includes(task.column)) {
     errors.push('Invalid column');
+  }
+  if (task.dueDate && isNaN(new Date(task.dueDate).getTime())) {
+    errors.push('Invalid due date');
   }
 
   return { valid: errors.length === 0, errors };
@@ -62,6 +66,7 @@ export function deserializeTask(data) {
     priority: data.priority || PRIORITIES.MEDIUM,
     column: data.column || COLUMNS.TODO,
     tags: Array.isArray(data.tags) ? data.tags : [],
+    dueDate: data.dueDate || null,
     createdAt: data.createdAt || new Date().toISOString(),
     updatedAt: data.updatedAt || new Date().toISOString(),
   };

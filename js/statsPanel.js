@@ -31,9 +31,14 @@ class StatsPanel {
       this.createStatCard(PRIORITY_LABELS[p] || p, String(count), PRIORITY_COLORS[p] || '#999')
     );
 
+    const overdueCard = this.createStatCard('Overdue', String(stats.overdue), '#ef4444');
+    const dueSoonCard = this.createStatCard('Due Soon', String(stats.dueSoon), '#f59e0b');
+
     const wrapper = createElement('div', { className: 'stats-grid' }, [
       totalCard,
       completionCard,
+      overdueCard,
+      dueSoonCard,
       ...columnCards,
       ...priorityCards,
     ]);

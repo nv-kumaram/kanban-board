@@ -1,7 +1,8 @@
-import { COLUMNS, EVENTS, PRIORITIES } from './constants.js';
+import { COLUMNS, EVENTS, PRIORITIES, DUE_STATUS } from './constants.js';
 import { eventBus } from './eventBus.js';
 import { createTask, updateTask, validateTask } from './taskModel.js';
 import { storageService } from './storageService.js';
+import { getDueStatus } from './utils.js';
 
 class Store {
   constructor() {
@@ -10,6 +11,7 @@ class Store {
       priority: null,
       tags: [],
       column: null,
+      dueStatus: null,
     };
     this.searchQuery = '';
   }
@@ -104,6 +106,14 @@ class Store {
     return this.searchQuery;
   }
 
+  getOverdueTasks() {
+    return this.tasks.filter((t) => t.column !== COLUMNS.DONE && getDueStatus(t.dueDate) === DUE_STATUS.OVERDUE);
+  }
+
+  getDueSoonTasks() {
+    return this.tasks.filter((t) => t.column !== COLUMNS.DONE && getDueStatus(t.dueDate) === DUE_STATUS.DUE_SOON);
+  }
+
   getStats() {
     const total = this.tasks.length;
     const byColumn = {};
@@ -115,8 +125,10 @@ class Store {
       byPriority[p] = this.tasks.filter((t) => t.priority === p).length;
     }
     const completionRate = total > 0 ? Math.round((byColumn[COLUMNS.DONE] / total) * 100) : 0;
+    const overdue = this.getOverdueTasks().length;
+    const dueSoon = this.getDueSoonTasks().length;
 
-    return { total, byColumn, byPriority, completionRate };
+    return { total, byColumn, byPriority, completionRate, overdue, dueSoon };
   }
 
   persist() {

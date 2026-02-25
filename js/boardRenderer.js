@@ -2,7 +2,8 @@ import { COLUMNS, COLUMN_TITLES, PRIORITY_COLORS, PRIORITY_LABELS } from './cons
 import { store } from './store.js';
 import { eventBus } from './eventBus.js';
 import { EVENTS } from './constants.js';
-import { createElement, escapeHtml, getRelativeTime } from './utils.js';
+import { createElement, escapeHtml, getRelativeTime, getDueStatus, formatDueDate } from './utils.js';
+import { DUE_STATUS_COLORS } from './constants.js';
 import { filterEngine } from './filterEngine.js';
 
 class BoardRenderer {
@@ -74,6 +75,20 @@ class BoardRenderer {
         task.tags.map((tag) => createElement('span', { className: 'tag' }, [tag]))
       );
       children.push(tagsEl);
+    }
+
+    if (task.dueDate) {
+      const dueStatus = getDueStatus(task.dueDate);
+      const dueText = formatDueDate(task.dueDate);
+      const dueEl = createElement(
+        'div',
+        {
+          className: `card-due due-${dueStatus}`,
+          style: `color: ${DUE_STATUS_COLORS[dueStatus]}`,
+        },
+        [createElement('span', { className: 'due-icon' }, ['\u{1F4C5}']), createElement('span', {}, [dueText])]
+      );
+      children.push(dueEl);
     }
 
     const meta = createElement('div', { className: 'card-meta' }, [
